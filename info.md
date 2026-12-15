@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/renedis/one2track/main/custom_components/one2track/brand/icon.png" alt="One2Track" width="128" align="right">
+
 # One2Track GPS watch
 Integration to get One2Track watches/trackers information from the [web portal](https://www.one2trackgps.com/auth/users/sign_in)
 
@@ -13,7 +15,6 @@ Integration to get One2Track watches/trackers information from the [web portal](
    - Set Signal strength sensor to show graph instead of numeric
    - Set Satellite count sensor to show graph instead of numeric
    - Set Altitude sensor to show graph instead of numeric
-   - Set logo's
    - Set Dutch and English language files (base work done)
    - Optimise naming of sensors
 
