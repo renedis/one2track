@@ -17,10 +17,11 @@ from .common import (
 PLATFORMS = ["device_tracker", "sensor", "button"]
 
 class GpsCoordinator(DataUpdateCoordinator):
-    def __init__(self, hass, api_client):
+    def __init__(self, hass, api_client, config_entry=None):
         super().__init__(
             hass,
             LOGGER,
+            config_entry=config_entry,
             name="One2Track Coordinator",
             update_interval=timedelta(seconds=DEFAULT_UPDATE_RATE_SEC),
         )
@@ -28,9 +29,14 @@ class GpsCoordinator(DataUpdateCoordinator):
 
     async def _async_update_data(self):
         try:
-            return await self.api_client.update()
+            devices = await self.api_client.update()
         except Exception as err:
             raise UpdateFailed(f"Error fetching data: {err}")
+        # An empty or missing answer means the portal failed (e.g. a 500). Raising
+        # keeps the last good data instead of replacing it with "no devices".
+        if not devices:
+            raise UpdateFailed("One2Track returned no device data")
+        return devices
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     config = One2TrackConfig(
@@ -40,8 +46,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
     api = get_client(config)
 
-    coordinator = GpsCoordinator(hass, api)
-    await coordinator.async_refresh()
+    coordinator = GpsCoordinator(hass, api, entry)
+    # Fails setup (and lets Home Assistant retry it) when the portal is down at
+    # startup, instead of setting up entities without data.
+    await coordinator.async_config_entry_first_refresh()
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {"coordinator": coordinator}
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
