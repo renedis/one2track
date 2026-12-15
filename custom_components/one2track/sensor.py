@@ -46,7 +46,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             One2TrackSensor(coordinator, device, "longitude", f"{name_prefix} Longitude", "°"),
             One2TrackSensor(coordinator, device, "accuracy", f"{name_prefix} GPS accuracy", "m", fallback=device.get("accuracy")),
             One2TrackSensor(coordinator, device, "altitude", f"{name_prefix} Altitude", "m"),
-            One2TrackSensor(coordinator, device, "signal_strength", f"{name_prefix} Signal strength", "dBm"),
+            One2TrackSensor(coordinator, device, "signal_strength", f"{name_prefix} Signal strength", "%"),
             One2TrackSensor(coordinator, device, "satellite_count", f"{name_prefix} Satellite count", None),
             One2TrackSensor(coordinator, device, "address", f"{name_prefix} Address", None),
             One2TrackSensor(coordinator, device, "location_type", f"{name_prefix} Location type", None),
@@ -92,7 +92,6 @@ class One2TrackSensor(CoordinatorEntity, SensorEntity):
     def _get_device_class(self, attribute):
         device_class_mapping = {
             "battery_percentage": "battery",
-            "signal_strength": "signal_strength",
             "last_communication": "timestamp",
             "last_location_update": "timestamp",
             "balance_cents": "monetary",
