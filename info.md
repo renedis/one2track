@@ -13,7 +13,7 @@ Home Assistant integration for One2Track GPS watches and trackers. It reads the 
  - More sensors you can enable yourself: latitude, longitude, GPS accuracy, status, last communication, last location update, UUID, name, SIM type, host and port
  - Buttons to request a new location and to power off the watch
  - Device action "refresh location" for automations
- - Integration logo in Home Assistant (needs Home Assistant 2026.2 or newer)
+ - Integration logo in Home Assistant (needs Home Assistant 2026.3 or newer)
 
 ## Feature roadmap (PRs welcome)
  - Add services:
