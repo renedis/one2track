@@ -1,4 +1,4 @@
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .common import DOMAIN
 import logging
@@ -28,6 +28,10 @@ ICON_MAPPING = {
     "port": "mdi:ethernet"
 }
 
+# Numeric values that change over time: a state class makes Home Assistant show
+# them as a graph and keep long-term statistics.
+MEASUREMENT_ATTRIBUTES = {"altitude", "signal_strength", "satellite_count"}
+
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
     LOGGER.debug(f"Coordinator data structure: {coordinator.data}")
@@ -42,7 +46,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
             One2TrackSensor(coordinator, device, "longitude", f"{name_prefix} Longitude", "°"),
             One2TrackSensor(coordinator, device, "accuracy", f"{name_prefix} GPS accuracy", "m", fallback=device.get("accuracy")),
             One2TrackSensor(coordinator, device, "altitude", f"{name_prefix} Altitude", "m"),
-            One2TrackSensor(coordinator, device, "signal_strength", f"{name_prefix} Signal strength", "dBm"),
+            One2TrackSensor(coordinator, device, "signal_strength", f"{name_prefix} Signal strength", "%"),
             One2TrackSensor(coordinator, device, "satellite_count", f"{name_prefix} Satellite count", None),
             One2TrackSensor(coordinator, device, "address", f"{name_prefix} Address", None),
             One2TrackSensor(coordinator, device, "location_type", f"{name_prefix} Location type", None),
@@ -67,10 +71,12 @@ class One2TrackSensor(CoordinatorEntity, SensorEntity):
         self._attribute = attribute
         self._attr_name = f"{name}"
         self._attr_unique_id = f"one2track_{device['uuid']}_{attribute}"
-        self._attr_unit_of_measurement = unit
+        self._attr_native_unit_of_measurement = unit
         self._fallback = fallback
         self._attr_icon = ICON_MAPPING.get(attribute, "mdi:information-outline")
         self._attr_device_class = self._get_device_class(attribute)
+        if attribute in MEASUREMENT_ATTRIBUTES:
+            self._attr_state_class = SensorStateClass.MEASUREMENT
 
         if self._attr_device_class == "enum":
             if attribute == "location_type":
@@ -86,7 +92,6 @@ class One2TrackSensor(CoordinatorEntity, SensorEntity):
     def _get_device_class(self, attribute):
         device_class_mapping = {
             "battery_percentage": "battery",
-            "signal_strength": "signal_strength",
             "last_communication": "timestamp",
             "last_location_update": "timestamp",
             "balance_cents": "monetary",
@@ -108,11 +113,11 @@ class One2TrackSensor(CoordinatorEntity, SensorEntity):
     def state(self):
         device_data = self._get_device_data()
         if self._attribute == "balance_cents":
-            balance_cents = device_data.get("simcard", {}).get(self._attribute, 0)
+            balance_cents = (device_data.get("simcard") or {}).get(self._attribute, 0)
             if balance_cents is not None:
                 return round(balance_cents / 100, 2)
             return None
-        return device_data.get("last_location", {}).get(self._attribute, self._fallback)
+        return (device_data.get("last_location") or {}).get(self._attribute, self._fallback)
 
     @property
     def device_info(self):

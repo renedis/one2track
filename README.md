@@ -1,31 +1,36 @@
-# One2Track GPS watch
-Integration to get One2Track watches/trackers information from the [web portal](https://www.one2trackgps.com/auth/users/sign_in)
+<img src="custom_components/one2track/brand/icon.png" alt="One2Track" width="128" align="right">
 
-## Current features:
- - Single device with a device tracker, multiple sensors and buttons.
- - Attributes in device tracker is used as source
- - Detects HA zones
- - Detects multiple devices in your account
+# One2Track GPS watch
+Home Assistant integration for One2Track GPS watches and trackers. It reads the data from the [One2Track web portal](https://www.one2trackgps.com/auth/users/sign_in).
+
+## Features
+ - Finds every watch in your One2Track account and adds each as a device
+ - Device tracker with the watch position. It works with Home Assistant zones and can be linked to a person
+ - Keeps the last known position when the watch is off or the portal can't be reached. The position never falls back to 0, 0
+ - Logs in again by itself after the portal had an error
+ - Sensors: battery level, address, location type (GPS/WIFI), phone number, serial number and SIM balance
+ - Signal strength (%), satellite count and altitude, shown as graphs with long-term statistics
+ - More sensors you can enable yourself: latitude, longitude, GPS accuracy, status, last communication, last location update, UUID, name, SIM type, host and port
+ - Buttons to request a new location and to power off the watch
+ - Device action "refresh location" for automations
+ - Integration logo in Home Assistant (needs Home Assistant 2026.3 or newer)
 
 ## Feature roadmap (PRs welcome)
  - Add services:
    - Send message (through Home Assistant notify)
-   - Set Signal strength sensor to show graph instead of numeric
-   - Set Satellite count sensor to show graph instead of numeric
-   - Set Altitude sensor to show graph instead of numeric
-   - Set logo's
-   - Set Dutch and English language files (base work done)
-   - Optimise naming of sensors
+ - Set Dutch and English language files (base work done)
+ - Optimise naming of sensors
 
 # Installation
-The best method is using HACS (https://hacs.xyz)
-1.  Make sure you have hacs installed
-2.  Add this repository as custom repository to hacs by going to hacs, integrations, click on the three dots in the upper right corner and click on custom repositories
-3.  In the repository field, fill in the link to this repository (https://github.com/renedis/one2track) and for category, select Integration. Click on Add
-4.  Go back to hacs, integrations and add click on the blue button Explore and download repositories in the bottom left corner, search for One2Track and install it
-5.  Reboot HA
-6.  In HA goto Config -> Integrations. Add the One2Track to HA
-7.  Enter your username and password
+The best method is using HACS (https://hacs.xyz), called Marketplace in newer Home Assistant versions.
+1.  Make sure you have HACS installed
+2.  In HACS, click on the three dots in the upper right corner and click on **Custom repositories**
+3.  In the repository field, fill in the link to this repository (https://github.com/renedis/one2track) and for category, select **Integration**. Click on **Add**
+4.  Search for One2Track in HACS and install it
+5.  Restart Home Assistant
+6.  In Home Assistant go to **Settings → Devices & services → Add integration** and add One2Track
+7.  Enter the username and password you use in the One2Track app or on the website
+8.  Optional: link the watch to a person under **Settings → People**, so the person shows on the map
 
 # Example
 ![Example](https://community-assets.home-assistant.io/original/4X/8/1/3/813fb34f4f0613381a3467cd35833b3b00de2657.png)
