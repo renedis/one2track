@@ -1,4 +1,4 @@
-from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.sensor import SensorEntity, SensorStateClass
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .common import DOMAIN
 import logging
@@ -27,6 +27,10 @@ ICON_MAPPING = {
     "host": "mdi:server-network",
     "port": "mdi:ethernet"
 }
+
+# Numeric values that change over time: a state class makes Home Assistant show
+# them as a graph and keep long-term statistics.
+MEASUREMENT_ATTRIBUTES = {"altitude", "signal_strength", "satellite_count"}
 
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
@@ -67,10 +71,12 @@ class One2TrackSensor(CoordinatorEntity, SensorEntity):
         self._attribute = attribute
         self._attr_name = f"{name}"
         self._attr_unique_id = f"one2track_{device['uuid']}_{attribute}"
-        self._attr_unit_of_measurement = unit
+        self._attr_native_unit_of_measurement = unit
         self._fallback = fallback
         self._attr_icon = ICON_MAPPING.get(attribute, "mdi:information-outline")
         self._attr_device_class = self._get_device_class(attribute)
+        if attribute in MEASUREMENT_ATTRIBUTES:
+            self._attr_state_class = SensorStateClass.MEASUREMENT
 
         if self._attr_device_class == "enum":
             if attribute == "location_type":
@@ -108,11 +114,11 @@ class One2TrackSensor(CoordinatorEntity, SensorEntity):
     def state(self):
         device_data = self._get_device_data()
         if self._attribute == "balance_cents":
-            balance_cents = device_data.get("simcard", {}).get(self._attribute, 0)
+            balance_cents = (device_data.get("simcard") or {}).get(self._attribute, 0)
             if balance_cents is not None:
                 return round(balance_cents / 100, 2)
             return None
-        return device_data.get("last_location", {}).get(self._attribute, self._fallback)
+        return (device_data.get("last_location") or {}).get(self._attribute, self._fallback)
 
     @property
     def device_info(self):
